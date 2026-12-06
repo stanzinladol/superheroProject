@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superhero Mission Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#e9dffb; --panel:#fff8ef; --ink:#2a2350; --muted:#6a5f95; --pink:#ff86b8; --mint:#86e3cf; --sun:#ffe27a; --sky:#9bcfff; --lilac:#cdb8f5; --rose:#ffb3c9; --peach:#ffc9a3; --villain:#ffd6e6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161233; --panel:#241d4a; --ink:#f3eeff; --muted:#aaa0d6; --pink:#ff6fae; --mint:#4fc2aa; --sun:#f5d34f; --sky:#5aa6e8; --lilac:#7b63c4; --rose:#c24d78; --peach:#c9805a; --villain:#3b2150; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Pixelify Sans',monospace; font-size:17px; background:var(--bg); color:var(--ink);
+         background-image:linear-gradient(45deg,transparent 75%,rgba(120,100,190,.12) 75%),linear-gradient(45deg,rgba(120,100,190,.12) 25%,transparent 25%); background-size:8px 8px; }
+  h1,h2,h3,th,nav button,.lv { font-family:'Press Start 2P',monospace; font-weight:400; }
+  .px { box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink); }
+  header { position:relative; background:#2a2350; color:#fff; padding:26px 32px; display:flex; gap:18px; align-items:center; border-bottom:6px solid var(--pink); overflow:hidden; }
+  header::before { content:''; position:absolute; width:4px; height:4px; background:#fff; top:12px; left:46%;
+    box-shadow:60px 20px #ffe27a,140px -4px #fff,220px 30px #9bcfff,300px 6px #fff,380px 40px #ffe27a,460px 10px #fff,540px 34px #ff86b8,620px 0 #fff,700px 28px #9bcfff,40px 44px #fff,-60px 8px #ffe27a; }
+  header svg { width:56px; height:56px; flex:none; }
+  header h1 { margin:0; font-size:1.05rem; line-height:1.5; text-shadow:3px 3px 0 var(--pink); }
+  header p { margin:6px 0 0; color:#cdb8f5; }
+  nav { display:flex; gap:12px; padding:22px 32px 6px; flex-wrap:wrap; }
+  nav button { font-size:.62rem; padding:12px 14px; background:var(--panel); color:var(--ink); border:0; cursor:pointer; margin:4px; }
+  nav button.on { background:var(--pink); color:#2a2350; transform:translateY(-2px); }
+  :focus-visible { outline:3px dashed var(--pink); outline-offset:3px; }
+  main { margin:18px 32px 40px; padding:22px; background:var(--panel); min-height:60vh; }
+  section { display:none; } section.on { display:block; }
+  h2 { font-size:.8rem; margin:30px 0 8px; line-height:1.6; } h2::before { content:'\25B6 '; color:var(--pink); }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:26px; margin:18px 6px; }
+  .card { background:var(--bg); padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .card.villain { background:var(--villain); }
+  .top { display:flex; gap:14px; align-items:center; }
+  .avatar { width:84px; height:105px; flex:none; background:var(--glow,var(--lilac)); box-shadow:inset 0 0 0 4px rgba(255,255,255,.35); }
+  .avatar svg { width:100%; height:100%; display:block; }
+  .card h3 { font-size:.78rem; line-height:1.5; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:.9rem; } .secret { font-style:italic; }
+  .power { display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px; }
+  .lv { font-size:.55rem; }
+  .blocks { display:flex; gap:2px; margin-top:3px; } .blocks i { flex:1; height:10px; background:rgba(120,100,190,.25); } .blocks i.f { background:var(--c); box-shadow:inset 0 -3px 0 rgba(0,0,0,.18); }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; }
+
+  table { border-collapse:collapse; width:100%; margin-top:14px; }
+  th { text-align:left; padding:10px; background:var(--sun); color:#2a2350; font-size:.55rem; line-height:1.6; text-transform:uppercase; }
+  td { padding:9px 10px; border-bottom:3px dotted var(--lilac); vertical-align:top; }
+  .tablewrap { overflow-x:auto; padding:4px; }
+  .chip { display:inline-block; padding:1px 8px; border:3px solid var(--ink); font-size:.85rem; color:#2a2350; }
+  .mint{background:var(--mint)} .rose{background:var(--rose)} .peach{background:var(--peach)} .sky{background:var(--sky)} .lilac{background:var(--lilac)} .grey{background:#d6d2e4}
+
+  form,.row { display:flex; gap:14px; flex-wrap:wrap; align-items:end; margin:14px 4px; }
+  label { display:flex; flex-direction:column; gap:6px; font-size:.9rem; color:var(--muted); }
+  input,select { font:inherit; color:var(--ink); background:var(--bg); border:3px solid var(--ink); padding:7px 9px; border-radius:0; }
+  button.act { font:inherit; font-weight:600; padding:9px 18px; border:0; background:var(--mint); color:#2a2350; cursor:pointer; margin:4px; }
+  button.small { font:inherit; font-size:.85rem; padding:3px 10px; border:0; background:var(--sun); color:#2a2350; cursor:pointer; margin:3px; }
+  button.act:hover,button.small:hover { background:var(--pink); }
+  button.act:active,button.small:active { transform:translate(2px,2px); }
+  #msg { margin:12px 36px 0; min-height:1.3em; color:var(--pink); font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffe27a" d="M4 1h3v1h1v1h1v1h1v1h1v2h-1v1H9v1H8v1H7v1H4V9H3V8h2v1h2V8h1V7h1V5H8V4H7V3H6V2H4z"/><path fill="#fff" d="M1 1h1v1H1zM10 9h1v1h-1z"/></svg>
+  <div><h1>Superhero<br>Mission Tracker</h1><p>Powers, villains and the missions between them</p></div>
+</header>
+<nav id="tabs"></nav><div id="msg" role="status"></div>
+<main class="px">
+  <section id="heroes">
+    <div class="row">
+      <label>Search<input id="q" placeholder="hero or real name"></label>
+      <label>Status<select id="st"><option value="">All</option><option>Active</option><option>Injured</option><option>Retired</option><option>Missing</option></select></label>
+      <button class="act px" onclick="loadHeroes()">Search</button>
+    </div>
+    <div class="grid" id="heroGrid"></div>
+    <h2>Recruit a hero</h2>
+    <form id="heroForm">
+      <label>Hero name<input name="hero_name" required></label>
+      <label>Secret identity<input name="real_name" required placeholder="real name"></label>
+      <label>Gender<select name="gender"><option>M</option><option>F</option><option>Other</option></select></label>
+      <label>Date of birth<input type="date" name="date_of_birth" required></label>
+      <label>Team<select name="team_id" id="teamSel"></select></label>
+      <label>Home city<select name="home_city_id" id="citySel"></select></label>
+      <button class="act px">Add hero</button>
+    </form>
+    <h2>Teach a power</h2>
+    <form id="powerForm">
+      <label>Hero<select name="hero_id" id="pHero"></select></label>
+      <label>Power<select name="power_id" id="pPower"></select></label>
+      <label>Level (1-10)<input type="number" name="power_level" min="1" max="10" value="5" required></label>
+      <button class="act px">Save power</button>
+    </form>
+  </section>
+
+  <section id="villains"><div class="grid" id="villainGrid"></div></section>
+
+  <section id="teams">
+    <div class="grid" id="teamGrid"></div>
+    <h2>Form a team</h2>
+    <form id="teamForm">
+      <label>Team name<input name="team_name" required></label>
+      <label>Base city<select name="base_city_id" id="tCity"></select></label>
+      <button class="act px">Create team</button>
+    </form>
+    <h2>Move a hero to a team</h2>
+    <form id="moveForm">
+      <label>Hero<select id="mvHero"></select></label>
+      <label>Team<select id="mvTeam"></select></label>
+      <button class="act px">Move</button>
+    </form>
+  </section>
+
+  <section id="cities"><div class="grid" id="cityGrid"></div></section>
+
+  <section id="missions">
+    <div class="tablewrap"><table id="missionTable"></table></div>
+    <h2>Create a mission</h2>
+    <form id="missionForm">
+      <label>Title<input name="title" required></label>
+      <label>Objective<input name="objective" required size="28"></label>
+      <label>City<select name="city_id" id="mCity"></select></label>
+      <label>Villain<select name="villain_id" id="mVillain"></select></label>
+      <label>Priority<select name="priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></label>
+      <label>Start<input type="date" name="start_date" required></label>
+      <button class="act px">Create</button>
+    </form>
+    <h2>Send a hero on a mission</h2>
+    <form id="assignForm">
+      <label>Mission<select name="mission_id" id="aMission"></select></label>
+      <label>Hero<select name="hero_id" id="aHero"></select></label>
+      <label>Role<select name="role"><option>Leader</option><option>Fighter</option><option>Support</option><option>Scout</option><option>Rescuer</option></select></label>
+      <button class="act px">Assign</button>
+    </form>
+  </section>
+
+  <section id="history">
+    <div class="row"><label>Filter by hero<input id="hq" placeholder="e.g. Solaris"></label><button class="act px" onclick="loadHistory()">Show</button></div>
+    <div class="tablewrap"><table id="historyTable"></table></div>
+  </section>
+
+  <section id="reports">
+    <h2>Hero leaderboard</h2><div class="tablewrap"><table id="boardTable"></table></div>
+    <h2>Injury report</h2><div class="tablewrap"><table id="injTable"></table></div>
+    <h2>Log an injury</h2>
+    <form id="injuryForm">
+      <label>Mission<select name="mission_id" id="iMission"></select></label>
+      <label>Hero<select name="hero_id" id="iHero"></select></label>
+      <label>Injury<input name="injury_type" required placeholder="e.g. Broken arm"></label>
+      <label>Severity<select name="severity"><option>Minor</option><option>Moderate</option><option>Severe</option><option>Critical</option></select></label>
+      <button class="act px">Log injury</button>
+    </form>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const say = t => { $('msg').textContent = t; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tabs = { heroes:'Heroes', villains:'Villains', teams:'Teams', cities:'Cities', missions:'Missions', history:'Case files', reports:'Reports' };
+
+async function api(url, method = 'GET', body) {
+  const r = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: body && JSON.stringify(body) });
+  let data;
+  try { data = await r.json(); } catch { say(`Error: ${url} returned ${r.status} (restart the server?)`); throw new Error('bad response'); }
+  if (!r.ok) { say('Error: ' + data.error); throw new Error(data.error); }
+  say(''); return data;
+}
+
+const chips = { Active:'mint', Injured:'rose', Retired:'grey', Missing:'sky', Completed:'mint', Failed:'rose', 'In Progress':'sky', Planned:'lilac', Aborted:'grey',
+  Critical:'rose', High:'peach', Medium:'lilac', Low:'mint', Success:'mint', Failure:'rose', Partial:'peach', Pending:'sky', Severe:'rose', Moderate:'peach', Minor:'mint',
+  'At Large':'rose', Captured:'peach', Defeated:'mint' };
+const chip = v => chips[v] ? `<span class="chip ${chips[v]}">${esc(v)}</span>` : esc(v);
+const cell = v => v == null ? '' : (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) ? v.slice(0,10) : chip(v);
+function table(el, rows, actions) {
+  if (!rows.length) { el.innerHTML = '<tr><td>No records found.</td></tr>'; return; }
+  const cols = Object.keys(rows[0]).filter(c => !c.endsWith('_id'));
+  el.innerHTML = '<tr>' + cols.map(c => `<th>${c.replace(/_/g,' ')}</th>`).join('') + (actions ? '<th></th>' : '') + '</tr>' +
+    rows.map(r => '<tr>' + cols.map(c => `<td>${cell(r[c])}</td>`).join('') + (actions ? `<td>${actions(r)}</td>` : '') + '</tr>').join('');
+}
+const opts = (rows, v, t, blank) => (blank ? `<option value="">${blank}</option>` : '') + rows.map(r => `<option value="${r[v]}">${esc(r[t])}</option>`).join('');
+
+const catColor = { Physical:'#ff9f6e', Energy:'#6fb6ff', Mental:'#b68cf5', Technology:'#5fd1ad', Elemental:'#ff7fa6' };
+const reveal = btn => { const s = btn.closest('.card').querySelector('.secret'); s.hidden = !s.hidden; btn.textContent = s.hidden ? 'Reveal identity' : 'Hide identity'; };
+
+// Full-body pixel character, generated from the name (same name = same character)
+const CAT_OUTFIT = { Physical:'#ff9f6e', Energy:'#6fb6ff', Mental:'#b68cf5', Technology:'#5fd1ad', Elemental:'#ff7fa6' };
+function sprite(name, cat, villain) {
+  let s = 7; for (const ch of name) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const cats = Object.keys(CAT_OUTFIT); cat = cat || pick(cats);
+  const P = [], px = (x, y, c) => P.push([x, y, c]);
+  const box = (x1, y1, x2, y2, c) => { for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) px(x, y, c); };
+  const mbox = (x1, y1, x2, y2, c) => { box(x1, y1, x2, y2, c); box(15 - x2, y1, 15 - x1, y2, c); };
+  const ink = '#2a2350';
+  const skin = villain ? pick(['#d9c3e8', '#c9b6d9', '#e8c8c8']) : pick(['#ffe0c8', '#f5c9a0', '#d9a577', '#ffd7c2']);
+  const hair = villain ? pick(['#6b2f86', '#2a2350', '#f2f2f2', '#c2417a', '#1a1a2e']) : pick(['#2a2350', '#ff9f6e', '#ffe27a', '#6fb6ff', '#b68cf5', '#ff7fa6', '#5fd1ad', '#f2f2f2', '#c0392b', '#4a4a4a']);
+  const outfit = villain ? '#4a2566' : CAT_OUTFIT[cat], accent = villain ? '#ff4f8b' : pick(['#ffe27a', '#ffffff', '#2a2350']);
+  const eye = villain ? '#ff3b6b' : pick([ink, ink, '#3b7dd8', '#2e9e6e']);
+
+  // aura (changes with power type)
+  const auraC = villain ? '#ff9ec7' : '#fff6a8';
+  for (let i = 0; i < 7; i++) {
+    const x = rnd() < .5 ? Math.floor(rnd() * 3) : 13 + Math.floor(rnd() * 3), y = 3 + Math.floor(rnd() * 13);
+    if (cat === 'Energy') { px(x, y, auraC); px(x - 1 < 0 ? x + 1 : x - 1, y, auraC); } else px(x, y, auraC);
+  }
+  if (villain || rnd() < .4) box(3, 10, 12, 17, villain ? '#5b1f6e' : accent);          // cape
+  mbox(5, 16, 6, 18, ink); mbox(4, 19, 6, 19, ink);                                    // legs, feet
+  box(5, 10, 10, 15, outfit); box(5, 13, 10, 13, accent);                              // body, belt
+  mbox(4, 10, 4, 14, outfit); mbox(4, 15, 4, 15, skin);                                // arms, hands
+  box(4, 3, 11, 9, skin);                                                              // head
+  const style = Math.floor(rnd() * 4);                                                 // hair
+  if (style === 0) { for (let x = 4; x <= 11; x++) box(x, 3 - (1 + Math.floor(rnd() * 3)), x, 3, hair); mbox(3, 3, 3, 6, hair); }
+  if (style === 1) { box(4, 1, 11, 3, hair); mbox(3, 2, 3, 11, hair); }
+  if (style === 2) { box(4, 2, 11, 4, hair); mbox(3, 3, 3, 7, hair); }
+  if (style === 3) { box(4, 2, 11, 3, hair); box(7, 0, 8, 1, hair); mbox(3, 3, 3, 5, hair); }
+  for (let x = 4; x <= 11; x++) if (rnd() < .6) px(x, 4, hair);                         // fringe
+  mbox(5, 6, 6, 7, eye); px(5, 6, '#fff'); px(10, 6, '#fff');                          // eyes
+  px(7, 8, villain ? '#fff' : ink); px(8, 8, ink);                                     // mouth (fangs on villains)
+  if (!villain) mbox(5, 8, 5, 8, '#ff9eb5');
+  const acc = Math.floor(rnd() * 4);                                                   // accessory
+  if (acc === 1) box(4, 3, 11, 3, accent);                                             // headband
+  if (acc === 2) { box(5, 10, 10, 10, accent); box(10, 11, 10, 12, accent); }           // scarf
+  if (acc === 3) box(5, 8, 10, 8, ink);                                                // mask
+  if (cat === 'Elemental') { box(12, 3, 12, 14, '#e8f1ff'); box(11, 15, 13, 15, ink); }          // sword
+  if (cat === 'Physical') box(11, 15, 12, 16, '#ff5555');                                        // glove
+  if (cat === 'Energy') { box(12, 11, 13, 12, '#ffffff'); px(12, 10, '#fff6a8'); px(14, 11, '#fff6a8'); } // energy orb
+  if (cat === 'Mental') { px(7, 5, '#ff3b6b'); px(8, 5, '#ff3b6b'); }                            // third eye
+  if (cat === 'Technology') { px(12, 0, '#5fd1ad'); px(12, 1, ink); px(12, 2, ink); px(11, 10, '#5fd1ad'); } // antenna, gadget
+  if (villain) { mbox(3, 0, 3, 2, '#f2e6ff'); mbox(4, 2, 4, 2, '#f2e6ff'); }                      // horns
+  return `<svg viewBox="0 0 16 20" shape-rendering="crispEdges">${P.map(([x, y, c]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`).join('')}</svg>`;
+}
+const blocks = (n, c) => `<div class="blocks" style="--c:${c}">${Array.from({length:10}, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</div>`;
+
+async function loadLookups() {
+  const l = await api('/api/lookups');
+  $('teamSel').innerHTML = opts(l.teams,'team_id','team_name','No team');
+  $('citySel').innerHTML = $('mCity').innerHTML = opts(l.cities,'city_id','city_name');
+  $('mVillain').innerHTML = opts(l.villains,'villain_id','villain_name','No villain');
+  $('aHero').innerHTML = $('pHero').innerHTML = $('iHero').innerHTML = $('mvHero').innerHTML = opts(l.heroes,'hero_id','hero_name');
+  $('tCity').innerHTML = opts(l.cities,'city_id','city_name');
+  $('mvTeam').innerHTML = opts(l.teams,'team_id','team_name','No team');
+  $('iMission').innerHTML = opts(l.missions,'mission_id','title');
+  $('pPower').innerHTML = opts(await api('/api/powers'),'power_id','power_name');
+  $('aMission').innerHTML = opts(l.missions,'mission_id','title');
+}
+
+async function loadHeroes() {
+  const [heroes, powers] = await Promise.all([
+    api(`/api/heroes?q=${encodeURIComponent($('q').value)}&status=${$('st').value}`), api('/api/hero-powers')]);
+  const byHero = {};
+  powers.forEach(p => (byHero[p.hero_id] ||= []).push(p));
+  $('heroGrid').innerHTML = heroes.length ? heroes.map(h => {
+    const ps = byHero[h.hero_id] || [], col = ps[0] ? catColor[ps[0].category] : '#cdb8f5';
+    return `<article class="card px" style="--glow:${col}">
+      <div class="top"><div class="avatar px">${sprite(h.hero_name, ps[0] && ps[0].category, false)}</div>
+        <div><h3>${esc(h.hero_name)}</h3><div class="sub">${esc(h.team_name || 'Lone hero')} · ${esc(h.city_name)}</div></div></div>
+      <div>${chip(h.status)}</div>
+      <div>${ps.map(p => `<div class="power"><span>${esc(p.power_name)}</span><span class="lv">LV ${p.power_level}</span></div>${blocks(p.power_level, catColor[p.category])}`).join('') || '<span class="sub">No powers recorded</span>'}</div>
+      <div class="secret sub" hidden>Secret identity: ${esc(h.real_name)}</div>
+      <div class="actions"><button class="small px" onclick="reveal(this)">Reveal identity</button>
+        <button class="small px" onclick="setStatus(${h.hero_id},'Injured')">Injured</button>
+        <button class="small px" onclick="setStatus(${h.hero_id},'Active')">Active</button>
+        <button class="small px" onclick="delHero(${h.hero_id})">Delete</button></div></article>`;
+  }).join('') : '<p class="sub">No heroes match.</p>';
+}
+
+async function loadVillains() {
+  const rows = await api('/api/villains');
+  $('villainGrid').innerHTML = rows.map(v => `<article class="card villain px">
+    <div class="top"><div class="avatar px" style="--glow:#c97bd6">${sprite(v.villain_name, null, true)}</div>
+      <div><h3>${esc(v.villain_name)}</h3><div class="sub">Base: ${esc(v.city_name || 'Unknown')}</div></div></div>
+    <div>${chip(v.status)}</div>
+    <div class="sub">Power: ${esc(v.main_ability)}</div>
+    <div><div class="power"><span class="sub">Threat</span><span class="lv">LV ${v.threat_level}</span></div>${blocks(v.threat_level, '#ff4f8b')}</div>
+    <div class="sub">Faced in ${v.missions} mission${v.missions == 1 ? '' : 's'}</div>
+    <div class="secret sub" hidden>Secret identity: ${esc(v.real_name)}</div>
+    <div class="actions"><button class="small px" onclick="reveal(this)">Reveal identity</button></div></article>`).join('');
+}
+
+async function loadTeams() {
+  const rows = await api('/api/teams'), by = {};
+  rows.forEach(r => (by[r.team_id] ||= { ...r, heroes: [] }).heroes.push(r.hero_name));
+  $('teamGrid').innerHTML = Object.values(by).map(t => `<article class="card px"><h3>${esc(t.team_name)}</h3>
+    <div class="sub">Base: ${esc(t.city_name)} · formed ${String(t.formed_date).slice(0,10)}</div>
+    <div>${t.heroes.filter(Boolean).map(n => `<span class="chip lilac">${esc(n)}</span> `).join('') || '<span class="sub">No members yet</span>'}</div></article>`).join('');
+}
+async function loadCities() {
+  const rows = await api('/api/cities'), by = {};
+  rows.forEach(r => (by[r.city_id] ||= { ...r, places: [] }).places.push(r));
+  $('cityGrid').innerHTML = Object.values(by).map(c => `<article class="card px"><h3>${esc(c.city_name)}</h3>
+    <div class="sub">${esc(c.country)} · pop. ${Number(c.population).toLocaleString()}</div><div>${chip(c.crime_level)}</div>
+    <div>${c.places.filter(p => p.location_name).map(p => `<div class="power"><span>${esc(p.location_name)}</span><span class="lv">SEC ${p.security_level}</span></div><div class="sub">${esc(p.location_type)}</div>`).join('') || '<span class="sub">No protected locations</span>'}</div></article>`).join('');
+}
+async function setStatus(id, status) { await api(`/api/heroes/${id}/status`, 'PUT', { status }); loadHeroes(); }
+async function delHero(id) { if (!confirm('Delete this hero and their assignments?')) return; await api('/api/heroes/' + id, 'DELETE'); loadHeroes(); loadLookups(); }
+async function loadMissions() {
+  const rows = await api('/api/missions');
+  table($('missionTable'), rows, r => ['In Progress','Planned'].includes(r.status) ? `<button class="small px" onclick="completeMission(${r.mission_id})">Complete</button>` : '');
+}
+async function completeMission(id) {
+  const reward = prompt('Reward points for each hero?', '500'); if (reward === null) return;
+  await api(`/api/missions/${id}/complete`, 'POST', { reward: Number(reward) }); loadMissions();
+}
+async function loadHistory() { table($('historyTable'), await api('/api/history?hero=' + encodeURIComponent($('hq').value))); }
+async function loadReports() { table($('boardTable'), await api('/api/reports/leaderboard')); table($('injTable'), await api('/api/reports/injuries')); }
+
+function submitForm(id, url, after) {
+  $(id).addEventListener('submit', async e => { e.preventDefault(); await api(url, 'POST', Object.fromEntries(new FormData(e.target))); e.target.reset(); say('Saved!'); after(); });
+}
+submitForm('heroForm', '/api/heroes', () => { loadHeroes(); loadLookups(); });
+submitForm('missionForm', '/api/missions', () => { loadMissions(); loadLookups(); });
+submitForm('assignForm', '/api/assign', loadMissions);
+submitForm('powerForm', '/api/hero-powers', loadHeroes);
+submitForm('teamForm', '/api/teams', () => { loadTeams(); loadLookups(); });
+submitForm('injuryForm', '/api/injuries', loadReports);
+$('moveForm').addEventListener('submit', async e => { e.preventDefault(); await api(`/api/heroes/${$('mvHero').value}/team`, 'PUT', { team_id: $('mvTeam').value }); say('Saved!'); loadTeams(); });
+
+const loaders = { heroes:loadHeroes, villains:loadVillains, teams:loadTeams, cities:loadCities, missions:loadMissions, history:loadHistory, reports:loadReports };
+function show(n) {
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === n));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === n));
+  Promise.resolve(loaders[n]()).catch(err => { console.error(err); say('Could not load ' + n + ': ' + err.message); });
+}
+$('tabs').innerHTML = Object.entries(tabs).map(([k, v]) => `<button class="px" data-t="${k}" onclick="show('${k}')">${v}</button>`).join('');
+loadLookups().then(() => show('heroes')).catch(err => { console.error(err); say('Could not load database data: ' + err.message + '. Check MySQL and the server terminal.'); });
+</script>
+</body>
+</html>
